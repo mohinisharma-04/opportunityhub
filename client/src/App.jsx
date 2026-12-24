@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Opportunities from "./pages/Opportunities";
 import Tracker from "./pages/Tracker";
+import AddOpportunity from "./pages/AddOpportunity";
 
 function App() {
   return (
@@ -33,6 +34,14 @@ function App() {
           element={
             <ProtectedRoute>
               <Tracker />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/add"
+          element={
+            <ProtectedRoute>
+              <AddOpportunity />
             </ProtectedRoute>
           }
         />

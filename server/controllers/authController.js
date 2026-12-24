@@ -75,8 +75,8 @@ const loginUser = async (req, res) => {
 };
 
 const getMe = (req, res) => {
-  const { _id, name, email } = req.user;
-  res.json({ user: { id: _id, name, email } });
+  const { _id, name, email, role } = req.user;
+  res.json({ user: { id: _id, name, email, role } });
 };
 
 module.exports = { registerUser, loginUser, getMe };
