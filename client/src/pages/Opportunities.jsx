@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import api from "../services/api";
@@ -118,7 +119,7 @@ function Opportunities() {
               {item.type}
             </span>
             <h2 className="mt-3 text-lg font-bold text-slate-800">
-              {item.title}
+              <Link to={`/opportunities/${item._id}`}>{item.title}</Link>
             </h2>
             <p className="text-slate-600">
               {item.organization} · {item.location}

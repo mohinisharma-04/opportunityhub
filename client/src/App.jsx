@@ -2,10 +2,13 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
-import ProtectedRoute from "./components/ProtectedRoute";
 import Opportunities from "./pages/Opportunities";
+import OpportunityDetails from "./pages/OpportunityDetails";
 import Tracker from "./pages/Tracker";
 import AddOpportunity from "./pages/AddOpportunity";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+const guard = (page) => <ProtectedRoute>{page}</ProtectedRoute>;
 
 function App() {
   return (
@@ -13,38 +16,14 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/" element={guard(<Dashboard />)} />
+        <Route path="/opportunities" element={guard(<Opportunities />)} />
         <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
+          path="/opportunities/:id"
+          element={guard(<OpportunityDetails />)}
         />
-        <Route
-          path="/opportunities"
-          element={
-            <ProtectedRoute>
-              <Opportunities />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/tracker"
-          element={
-            <ProtectedRoute>
-              <Tracker />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/add"
-          element={
-            <ProtectedRoute>
-              <AddOpportunity />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/tracker" element={guard(<Tracker />)} />
+        <Route path="/add" element={guard(<AddOpportunity />)} />
       </Routes>
     </BrowserRouter>
   );
