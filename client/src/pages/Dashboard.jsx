@@ -22,7 +22,7 @@ function Dashboard() {
           localStorage.removeItem('token');
           navigate('/login');
         } else {
-          setError('Server se connect nahi ho paya');
+          setError('Unable to connect to the server');
         }
       });
   }, [navigate]);

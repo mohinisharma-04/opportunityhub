@@ -12,7 +12,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'OpportunityHub API chal rahi hai' });
+  res.json({ status: 'ok', message: 'OpportunityHub API is running' });
 });
 
 connectDB().then(() => {

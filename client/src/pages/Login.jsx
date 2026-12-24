@@ -23,7 +23,7 @@ function Login() {
       navigate("/");
     } catch (error) {
       setMessage(
-        error.response?.data?.message || "Server se connect nahi ho paya",
+        error.response?.data?.message || "Unable to connect to the server",
       );
     } finally {
       setLoading(false);
@@ -65,7 +65,7 @@ function Login() {
           <p className="text-center text-sm text-slate-700">{message}</p>
         )}
         <p className="text-center text-sm">
-          Naye ho?{" "}
+          New here?{" "}
           <Link to="/register" className="text-indigo-600">
             Register
           </Link>

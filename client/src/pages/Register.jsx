@@ -22,7 +22,7 @@ function Register() {
       navigate("/login");
     } catch (error) {
       setMessage(
-        error.response?.data?.message || "Server se connect nahi ho paya",
+        error.response?.data?.message || "Unable to connect to the server",
       );
     } finally {
       setLoading(false);
@@ -35,7 +35,7 @@ function Register() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8"
       >
-        <h1 className="text-2xl font-bold text-indigo-600">Account banayein</h1>
+        <h1 className="text-2xl font-bold text-indigo-600">Create your account</h1>
         <input
           className={inputClass}
           name="name"
@@ -67,13 +67,13 @@ function Register() {
           disabled={loading}
           className="w-full rounded-lg bg-indigo-600 p-3 font-semibold text-white disabled:opacity-50"
         >
-          {loading ? "Ban raha hai..." : "Register"}
+          {loading ? "Creating account..." : "Register"}
         </button>
         {message && (
           <p className="text-center text-sm text-red-600">{message}</p>
         )}
         <p className="text-center text-sm">
-          Account hai?{" "}
+          Already have an account?{" "}
           <Link to="/login" className="text-indigo-600">
             Login
           </Link>
