@@ -1,9 +1,11 @@
+import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import api from '../services/api';
 
 const inputClass = 'w-full rounded-lg border border-slate-300 p-3';
 
 function Login() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -17,7 +19,7 @@ function Login() {
     try {
       const { data } = await api.post('/auth/login', form);
       localStorage.setItem('token', data.token);
-      setMessage(`Welcome, ${data.user.name}!`);
+      navigate('/');
     } catch (error) {
       setMessage(error.response?.data?.message || 'Server se connect nahi ho paya');
     } finally {
