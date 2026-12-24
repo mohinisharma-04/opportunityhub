@@ -3,20 +3,32 @@ import Layout from "../components/Layout";
 import api from "../services/api";
 
 const types = ["internship", "scholarship", "hackathon", "research", "job"];
+const auth = () => ({
+  headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+});
 
 function Opportunities() {
   const [items, setItems] = useState([]);
+  const [saved, setSaved] = useState([]);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [status, setStatus] = useState("Loading...");
 
   useEffect(() => {
+    api
+      .get("/applications", auth())
+      .then(({ data }) =>
+        setSaved(data.applications.map((a) => a.opportunity?._id)),
+      )
+      .catch(() => setStatus("Unable to load saved items"));
+  }, []);
+
+  useEffect(() => {
     const timer = setTimeout(async () => {
       try {
-        const token = localStorage.getItem("token");
         const { data } = await api.get("/opportunities", {
+          ...auth(),
           params: { search, type },
-          headers: { Authorization: `Bearer ${token}` },
         });
         setItems(data.opportunities);
         setStatus(data.opportunities.length ? "" : "No opportunities found");
@@ -28,6 +40,15 @@ function Opportunities() {
     }, 300);
     return () => clearTimeout(timer);
   }, [search, type]);
+
+  const save = async (id) => {
+    try {
+      await api.post("/applications", { opportunityId: id }, auth());
+      setSaved((old) => [...old, id]);
+    } catch (error) {
+      setStatus(error.response?.data?.message || "Unable to save");
+    }
+  };
 
   return (
     <Layout>
@@ -52,7 +73,7 @@ function Opportunities() {
         </select>
       </div>
 
-      {status && <p className="text-slate-500">{status}</p>}
+      {status && <p className="mb-4 text-slate-500">{status}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => (
@@ -69,16 +90,25 @@ function Opportunities() {
             <p className="mt-2 text-sm text-slate-500">
               Deadline: {new Date(item.deadline).toLocaleDateString("en-IN")}
             </p>
-            {item.link && (
-              <a
-                href={item.link}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-block text-indigo-600"
+            <div className="mt-4 flex items-center justify-between">
+              <button
+                onClick={() => save(item._id)}
+                disabled={saved.includes(item._id)}
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:bg-slate-400"
               >
-                Apply →
-              </a>
-            )}
+                {saved.includes(item._id) ? "Saved" : "Save"}
+              </button>
+              {item.link && (
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-indigo-600"
+                >
+                  Apply →
+                </a>
+              )}
+            </div>
           </article>
         ))}
       </div>
