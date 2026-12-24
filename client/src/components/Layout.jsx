@@ -22,6 +22,9 @@ function Layout({ children }) {
         <NavLink to="/opportunities" className={linkClass}>
           Opportunities
         </NavLink>
+        <NavLink to="/tracker" className={linkClass}>
+          My Tracker
+        </NavLink>
         <button onClick={logout} className="p-3 text-slate-300">
           Logout
         </button>
