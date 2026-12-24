@@ -6,12 +6,18 @@ const types = ["internship", "scholarship", "hackathon", "research", "job"];
 const auth = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
 });
+const field = "w-full rounded-lg border border-slate-300 bg-white p-3";
 
 function Opportunities() {
   const [items, setItems] = useState([]);
   const [saved, setSaved] = useState([]);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
+  const [filters, setFilters] = useState({
+    category: "",
+    location: "",
+    deadlineBefore: "",
+  });
   const [status, setStatus] = useState("Loading...");
 
   useEffect(() => {
@@ -28,7 +34,7 @@ function Opportunities() {
       try {
         const { data } = await api.get("/opportunities", {
           ...auth(),
-          params: { search, type },
+          params: { search, type, ...filters },
         });
         setItems(data.opportunities);
         setStatus(data.opportunities.length ? "" : "No opportunities found");
@@ -39,7 +45,7 @@ function Opportunities() {
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [search, type]);
+  }, [search, type, filters]);
 
   const save = async (id) => {
     try {
@@ -50,17 +56,20 @@ function Opportunities() {
     }
   };
 
+  const changeFilter = (e) =>
+    setFilters({ ...filters, [e.target.name]: e.target.value });
+
   return (
     <Layout>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mb-3 grid gap-3 sm:grid-cols-2">
         <input
-          className="flex-1 rounded-lg border border-slate-300 bg-white p-3"
+          className={field}
           placeholder="Search title or organization"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select
-          className="rounded-lg border border-slate-300 bg-white p-3"
+          className={field}
           value={type}
           onChange={(e) => setType(e.target.value)}
         >
@@ -71,6 +80,33 @@ function Opportunities() {
             </option>
           ))}
         </select>
+      </div>
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <input
+          className={field}
+          name="category"
+          placeholder="Category"
+          value={filters.category}
+          onChange={changeFilter}
+        />
+        <input
+          className={field}
+          name="location"
+          placeholder="Location"
+          value={filters.location}
+          onChange={changeFilter}
+        />
+        <label className="text-sm text-slate-600">
+          Deadline before
+          <input
+            type="date"
+            className={field}
+            name="deadlineBefore"
+            value={filters.deadlineBefore}
+            onChange={changeFilter}
+          />
+        </label>
       </div>
 
       {status && <p className="mb-4 text-slate-500">{status}</p>}
