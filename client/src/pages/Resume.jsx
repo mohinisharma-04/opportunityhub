@@ -5,12 +5,21 @@ import api from "../services/api";
 const auth = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
 });
+const sections = {
+  strengths: "Strengths",
+  weaknesses: "Weaknesses",
+  missingSkills: "Missing Skills",
+  improvements: "Improvements",
+};
+const primary =
+  "rounded-lg bg-indigo-600 px-5 py-3 text-white disabled:opacity-50";
 
 function Resume() {
   const [file, setFile] = useState(null);
   const [savedName, setSavedName] = useState("");
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [analysis, setAnalysis] = useState(null);
 
   useEffect(() => {
     api
@@ -19,40 +28,52 @@ function Resume() {
       .catch(() => setMessage("Unable to load your resume"));
   }, []);
 
-  const submit = async (e) => {
-    e.preventDefault();
-    const formData = new FormData();
-    formData.append("resume", file);
-    setLoading(true);
+  const run = async (label, action) => {
+    setBusy(label);
     setMessage("");
     try {
-      const { data } = await api.post("/resume", formData, auth());
-      setSavedName(data.fileName);
-      setMessage("Resume uploaded successfully");
+      await action();
     } catch (error) {
       setMessage(
         error.response?.data?.message || "Unable to connect to the server",
       );
     } finally {
-      setLoading(false);
+      setBusy("");
     }
   };
 
-  const remove = async () => {
+  const upload = (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append("resume", file);
+    run("upload", async () => {
+      const { data } = await api.post("/resume", formData, auth());
+      setSavedName(data.fileName);
+      setAnalysis(null);
+      setMessage("Resume uploaded successfully");
+    });
+  };
+
+  const remove = () => {
     if (!window.confirm("Delete your resume?")) return;
-    try {
+    run("delete", async () => {
       await api.delete("/resume", auth());
       setSavedName("");
+      setAnalysis(null);
       setMessage("Resume deleted");
-    } catch {
-      setMessage("Unable to delete resume");
-    }
+    });
   };
+
+  const analyze = () =>
+    run("analyze", async () => {
+      const { data } = await api.post("/ai/analyze", {}, auth());
+      setAnalysis(data.analysis);
+    });
 
   return (
     <Layout>
       <form
-        onSubmit={submit}
+        onSubmit={upload}
         className="max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow"
       >
         <h2 className="text-xl font-bold text-slate-800">Your Resume</h2>
@@ -77,14 +98,39 @@ function Resume() {
           required
           onChange={(e) => setFile(e.target.files[0])}
         />
-        <button
-          disabled={loading}
-          className="block rounded-lg bg-indigo-600 px-5 py-3 text-white disabled:opacity-50"
-        >
-          {loading ? "Uploading..." : "Upload"}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button disabled={!!busy} className={primary}>
+            {busy === "upload" ? "Uploading..." : "Upload"}
+          </button>
+          <button
+            type="button"
+            onClick={analyze}
+            disabled={!savedName || !!busy}
+            className={primary}
+          >
+            {busy === "analyze" ? "Analyzing..." : "Analyze with AI"}
+          </button>
+        </div>
+        <p className="text-xs text-slate-500">
+          Analyzing sends your resume text to Google Gemini.
+        </p>
         {message && <p className="text-slate-600">{message}</p>}
       </form>
+
+      {analysis && (
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {Object.entries(sections).map(([key, title]) => (
+            <section key={key} className="rounded-2xl bg-white p-5 shadow">
+              <h3 className="mb-2 font-bold text-indigo-600">{title}</h3>
+              <ul className="list-disc space-y-1 pl-5 text-slate-700">
+                {analysis[key].map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
     </Layout>
   );
 }

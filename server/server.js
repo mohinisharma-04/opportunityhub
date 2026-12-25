@@ -12,6 +12,7 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/opportunities", require("./routes/opportunityRoutes"));
 app.use("/api/applications", require("./routes/applicationRoutes"));
 app.use("/api/resume", require("./routes/resumeRoutes"));
+app.use("/api/ai", require("./routes/aiRoutes"));
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "OpportunityHub API is running" });
