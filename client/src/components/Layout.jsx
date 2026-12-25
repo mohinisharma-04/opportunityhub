@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
-
 import { NavLink, useNavigate } from "react-router-dom";
+import api from "../services/api";
 
 const linkClass = ({ isActive }) =>
   `block rounded-lg p-3 ${isActive ? "bg-slate-800" : "text-slate-300"}`;
@@ -17,6 +16,7 @@ function Layout({ children }) {
       .then(({ data }) => setRole(data.user.role))
       .catch(() => setRole(""));
   }, []);
+
   const logout = () => {
     localStorage.removeItem("token");
     navigate("/login");
@@ -36,6 +36,9 @@ function Layout({ children }) {
         </NavLink>
         <NavLink to="/tracker" className={linkClass}>
           My Tracker
+        </NavLink>
+        <NavLink to="/resume" className={linkClass}>
+          Resume
         </NavLink>
         {role === "admin" && (
           <NavLink to="/add" className={linkClass}>
