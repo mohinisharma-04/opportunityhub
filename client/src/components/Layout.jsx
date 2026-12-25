@@ -45,6 +45,7 @@ function Layout({ children }) {
             Add Opportunity
           </NavLink>
         )}
+        <NavLink to="/assistant" className={linkClass}>AI Assistant</NavLink>
         <button onClick={logout} className="p-3 text-slate-300">
           Logout
         </button>

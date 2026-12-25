@@ -1,3 +1,4 @@
+import Assistant from './pages/Assistant';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -26,6 +27,7 @@ function App() {
         <Route path="/tracker" element={guard(<Tracker />)} />
         <Route path="/resume" element={guard(<Resume />)} />
         <Route path="/add" element={guard(<AddOpportunity />)} />
+        <Route path="/assistant" element={<ProtectedRoute><Assistant /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );
