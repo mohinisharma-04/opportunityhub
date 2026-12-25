@@ -1,11 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import api from "../services/api";
 
+const auth = () => ({
+  headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+});
+
 function Resume() {
   const [file, setFile] = useState(null);
+  const [savedName, setSavedName] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    api
+      .get("/resume", auth())
+      .then(({ data }) => setSavedName(data.fileName))
+      .catch(() => setMessage("Unable to load your resume"));
+  }, []);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -14,13 +26,9 @@ function Resume() {
     setLoading(true);
     setMessage("");
     try {
-      const token = localStorage.getItem("token");
-      const { data } = await api.post("/resume", formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setMessage(
-        `Uploaded ${data.fileName} (${data.characters} characters extracted)`,
-      );
+      const { data } = await api.post("/resume", formData, auth());
+      setSavedName(data.fileName);
+      setMessage("Resume uploaded successfully");
     } catch (error) {
       setMessage(
         error.response?.data?.message || "Unable to connect to the server",
@@ -30,14 +38,39 @@ function Resume() {
     }
   };
 
+  const remove = async () => {
+    if (!window.confirm("Delete your resume?")) return;
+    try {
+      await api.delete("/resume", auth());
+      setSavedName("");
+      setMessage("Resume deleted");
+    } catch {
+      setMessage("Unable to delete resume");
+    }
+  };
+
   return (
     <Layout>
       <form
         onSubmit={submit}
         className="max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow"
       >
-        <h2 className="text-xl font-bold text-slate-800">Upload Resume</h2>
-        <p className="text-sm text-slate-500">PDF only, maximum 2 MB</p>
+        <h2 className="text-xl font-bold text-slate-800">Your Resume</h2>
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-100 p-3 text-slate-700">
+          <span>
+            {savedName
+              ? `Current resume: ${savedName}`
+              : "No resume uploaded yet"}
+          </span>
+          {savedName && (
+            <button type="button" onClick={remove} className="text-red-600">
+              Delete
+            </button>
+          )}
+        </div>
+        <p className="text-sm text-slate-500">
+          PDF only, maximum 2 MB. A new upload replaces the old one.
+        </p>
         <input
           type="file"
           accept="application/pdf"

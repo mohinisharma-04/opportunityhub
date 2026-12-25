@@ -11,6 +11,22 @@ const upload = multer({
   limits: { fileSize: 2 * 1024 * 1024 },
 }).single("resume");
 
+router.get("/", protect, (req, res) => {
+  res.json({ fileName: req.user.resumeName || "" });
+});
+
+router.delete("/", protect, async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user._id, {
+      $unset: { resumeName: 1, resumeText: 1 },
+    });
+    res.json({ message: "Resume deleted" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 router.post("/", protect, (req, res) => {
   upload(req, res, async (uploadError) => {
     if (uploadError)
