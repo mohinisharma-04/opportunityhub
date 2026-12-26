@@ -77,6 +77,9 @@ router.post("/match/:id", protect, async (req, res) => {
     const opportunity = await findOpportunity(req.params.id);
     if (!opportunity)
       return res.status(404).json({ message: "Opportunity not found" });
+    if (opportunity.description.trim().length < 50) {
+      return res.status(400).json({ message: 'This opportunity does not have enough details to compare' });
+    }
 
     const resume = await getResume(req.user._id);
     if (!resume)
