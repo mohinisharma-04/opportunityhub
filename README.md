@@ -134,4 +134,3 @@ Mohini Sharma, BCA student, Mangalayatan University
 ![Login](screenshots/login.png)
 ![Opportunities](screenshots/opportunities.png)
 ![Tracker](screenshots/tracker.png)
-![AI Match](screenshots/ai-match.png)
