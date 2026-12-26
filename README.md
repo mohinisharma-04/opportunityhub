@@ -128,3 +128,10 @@ Helmet headers, CORS limited to the frontend, rate limits on login, registration
 ## Author
 
 Mohini Sharma, BCA student, Mangalayatan University
+
+## Screenshots
+
+![Login](screenshots/login.png)
+![Opportunities](screenshots/opportunities.png)
+![Tracker](screenshots/tracker.png)
+![AI Match](screenshots/ai-match.png)
